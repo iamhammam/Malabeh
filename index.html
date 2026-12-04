@@ -68,8 +68,8 @@ function loginView(){
 async function boot(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session)return publicView();
- const{data}=await sb.from('admins').select('user_id').maybeSingle();
- if(!data){await sb.auth.signOut();msg('هذا الحساب ليس أدمن',1);return publicView()}
+ const{data,error}=await sb.from('admins').select('user_id').maybeSingle();
+ if(!data){await sb.auth.signOut();publicView();msg('هذا الحساب ليس أدمن'+(error?' — '+error.message:''),1);return}
  msg('');await load();adminView();
 }
 async function fetchAll(t,col){let out=[],f=0;for(;;){const{data,error}=await sb.from(t).select('*').order(col).order('id').range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;f+=1000}return out}
