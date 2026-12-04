@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ديوان عشيرة الملاعبة</title>
+<style>
+:root{--bg:#faf8f4;--cd:#fff;--tx:#1d2a24;--mu:#6b756f;--ac:#1f6b4f;--bd:#e3ded4;--hi:#e8f3ee;--er:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--cd:#1d2621;--tx:#e8eee9;--mu:#98a49d;--ac:#5fc79b;--bd:#2d3a33;--hi:#22332a;--er:#ff8a80}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}h1{font-size:20px;margin:4px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.st{display:flex;gap:8px;margin-bottom:12px}.st div{flex:1;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}.st b{display:block;font-size:20px;color:var(--ac)}.st span,.mu{font-size:13px;color:var(--mu)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,select{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;margin-bottom:8px}input[type=checkbox]{width:auto;margin-inline-end:6px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}.w{overflow-x:auto}
+.r{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.r:last-child{border:0}
+.b{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px;width:100%;font:inherit;cursor:pointer}.sm{width:auto;padding:4px 10px;font-size:14px;margin:0 2px}.g{background:var(--hi);color:var(--tx);border:1px solid var(--bd)}.link{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}th{color:var(--mu);font-size:13px}td input{margin:0;padding:5px;min-width:90px}
+#msg{min-height:22px;margin-bottom:8px;font-size:14px}#msg.er{color:var(--er)}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}.cd{border:0}table{font-size:10px}}
+</style></head><body><main> 
+<div class="top"><h1>ديوان عشيرة الملاعبة</h1><span id="who" class="noprint"></span></div>
+<div id="msg" class="noprint"></div><div id="app"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ===== ضع بيانات مشروعك هنا (Supabase ← Settings ← API) =====
+const SUPABASE_URL='https://gpyvtcgpuwmqpnqcutty.supabase.co';
+const SUPABASE_KEY='sb_publishable_mefq5fdHgk1A_fBCK6sWsQ_MN6mSGWz';
+// ============================================================
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ml=m=>{const[y,mo]=m.slice(0,7).split('-');return new Date(y,mo-1,1).toLocaleDateString('ar',{month:'long',year:'numeric',numberingSystem:'latn'})};
+const N=n=>Number(n).toLocaleString('en');
+const msg=(t,er)=>{$('msg').textContent=t||'';$('msg').className='noprint'+(er?' er':'')};
+const S={mem:[],pay:[],aud:[],tab:'m',edit:null,all:false};
+let timer;
+
+// ---------- عام: البحث ----------
+function publicView(){
+ $('who').innerHTML='<button class="link" id="go">دخول الأدمن</button>';$('go').onclick=loginView;
+ $('app').innerHTML='<input id="q" placeholder="ابحث عن اسمك (3 أحرف على الأقل)…" autocomplete="off"><div id="det"></div><div class="cd" id="res"><div class="mu">اكتب اسمك أو جزءاً منه</div></div>';
+ $('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,300)};
+}
+async function search(){
+ const q=$('q').value;if(norm(q).length<3){$('res').innerHTML='<div class="mu">اكتب 3 أحرف على الأقل</div>';return}
+ const{data,error}=await sb.rpc('public_lookup',{q});
+ if(error)return $('res').innerHTML='<div class="mu">تعذر البحث، حاول لاحقاً</div>';
+ $('res').innerHTML=data.length?data.map(r=>`<div class="r" data-id="${esc(r.id)}" data-n="${esc(r.full_name)}"><span>${esc(r.full_name)}</span><small class="mu">${N(r.total)}</small></div>`).join(''):'<div class="mu">لا نتائج</div>';
+ document.querySelectorAll('.r').forEach(el=>el.onclick=()=>detail(el.dataset.id,el.dataset.n));
+}
+async function detail(id,n){
+ const{data,error}=await sb.rpc('public_details',{mid:id});if(error)return;
+ const t=data.reduce((s,p)=>s+Number(p.amount),0);
+ $('det').innerHTML=`<div class="cd"><b>${esc(n)}</b><div class="mu">إجمالي ما دفعه: ${N(t)}</div><table>${data.map(p=>`<tr><td>${ml(p.month)}</td><td>${N(p.amount)}</td></tr>`).join('')||'<tr><td class="mu">لا توجد دفعات مسجلة</td></tr>'}</table></div>`;
+}
+
+// ---------- دخول الأدمن ----------
+function loginView(){
+ msg('');$('who').innerHTML='<button class="link" id="bk">رجوع</button>';$('bk').onclick=publicView;
+ $('app').innerHTML='<div class="cd"><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username"><input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button class="b" id="in">دخول</button></div>';
+ const go=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error)return msg('بيانات الدخول غير صحيحة',1);boot()};
+ $('in').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function boot(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session)return publicView();
+ const{data}=await sb.from('admins').select('user_id').maybeSingle();
+ if(!data){await sb.auth.signOut();msg('هذا الحساب ليس أدمن',1);return publicView()}
+ msg('');await load();adminView();
+}
+async function fetchAll(t,col){let out=[],f=0;for(;;){const{data,error}=await sb.from(t).select('*').order(col).order('id').range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;f+=1000}return out}
+async function load(){
+ try{[S.mem,S.pay]=await Promise.all([fetchAll('members','full_name'),fetchAll('payments','month')]);
+ const{data}=await sb.from('audit').select('*').order('at',{ascending:false}).limit(100);S.aud=data||[]}
+ catch(e){msg('تعذر تحميل البيانات: '+e.message,1)}
+ S.mm=new Map(S.mem.map(m=>[m.id,m]));
+}
+
+// ---------- لوحة الأدمن ----------
+const TABS={m:'الأعضاء',p:'الدفعات',r:'الكشف',l:'السجل'};
+function adminView(){
+ $('who').innerHTML='<button class="link" id="out">تسجيل الخروج</button>';$('out').onclick=async()=>{await sb.auth.signOut();publicView()};
+ const tot=S.pay.reduce((s,p)=>s+Number(p.amount),0);
+ $('app').innerHTML=`<div class="st noprint"><div><b>${S.mem.filter(m=>m.active).length}</b><span>عضو</span></div><div><b>${N(tot)}</b><span>إجمالي الاشتراكات</span></div></div><div class="tabs noprint">${Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('')}</div><div id="v"></div>`;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.edit=null;msg('');adminView()});
+ ({m:mView,p:pView,r:rView,l:lView})[S.tab]();
+}
+const filt=(rows,q,get)=>{const w=norm(q).split(' ').filter(Boolean);return rows.filter(r=>{const x=norm(get(r));return w.every(k=>x.includes(k))})};
+async function run(p,ok){const{error}=await p;if(error){msg(error.code==='23505'?'الاسم موجود مسبقاً':'خطأ: '+error.message,1);return false}
+ await load();S.edit=null;adminView();msg(ok);return true}
+
+// الأعضاء
+function mView(){
+ $('v').innerHTML=`<div class="cd noprint"><input id="mn" placeholder="الاسم الكامل (مثال: خالد عطية عبدالحميد الملاعبة)"><input id="mp" placeholder="الهاتف (اختياري)"><button class="b" id="am">إضافة عضو</button></div><input id="mf" placeholder="بحث في الأعضاء…"><div class="cd w" id="ml"></div>`;
+ $('am').onclick=()=>{const n=clean($('mn').value);if(!n)return msg('اكتب الاسم',1);
+  const d=S.mem.find(m=>norm(m.full_name)===norm(n));
+  if(d)return msg(`الاسم موجود مسبقاً (${d.full_name}). إذا كان شخصاً آخر أضف ما يميزه كاسم الجد الرابع.`,1);
+  run(sb.from('members').insert({full_name:n,phone:clean($('mp').value)||null}),'تمت إضافة العضو')};
+ $('mf').oninput=mList;mList();
+}
+function mList(){
+ const r=filt(S.mem,$('mf').value,m=>m.full_name);
+ $('ml').innerHTML='<table><tr><th>الاسم</th><th>الهاتف</th><th>الدفعات</th><th></th></tr>'+r.map(m=>{
+  const c=S.pay.filter(p=>p.member_id===m.id).length;
+  return S.edit===m.id?`<tr><td><input id="en" value="${esc(m.full_name)}"></td><td><input id="ep" value="${esc(m.phone||'')}"></td><td>${c}</td><td><button class="b sm" data-a="ms" data-id="${m.id}">حفظ</button><button class="b sm g" data-a="no">إلغاء</button></td></tr>`
+  :`<tr style="${m.active?'':'opacity:.5'}"><td>${esc(m.full_name)}</td><td>${esc(m.phone||'')}</td><td>${c}</td><td><button class="b sm g" data-a="me" data-id="${m.id}">تعديل</button><button class="b sm g" data-a="mt" data-id="${m.id}">${m.active?'إيقاف':'تفعيل'}</button></td></tr>`}).join('')+'</table>';
+}
+
+// الدفعات
+function pView(){
+ const mo=S.pay.length?S.pay.map(p=>p.month).sort().pop().slice(0,7):new Date().toISOString().slice(0,7);
+ $('v').innerHTML=`<div class="cd noprint"><input id="pn" list="dl" placeholder="اسم العضو (اختر من القائمة)"><datalist id="dl">${S.mem.filter(m=>m.active).map(m=>`<option value="${esc(m.full_name)}">`).join('')}</datalist><input id="pm" type="month" value="${mo}"><input id="pa" type="number" min="1" step="any" placeholder="المبلغ"><input id="pt" placeholder="ملاحظة (اختياري)"><button class="b" id="ap">إضافة دفعة</button><div class="mu">عضو جديد؟ أضفه أولاً من تبويب الأعضاء.</div></div><input id="pf" placeholder="تصفية الدفعات بالاسم…"><div class="cd w" id="pl"></div>`;
+ $('ap').onclick=()=>{const m=S.mem.find(x=>x.active&&norm(x.full_name)===norm($('pn').value));
+  if(!m)return msg('اختر الاسم من القائمة كما هو (الأعضاء الجدد يُضافون من تبويب الأعضاء)',1);
+  const month=$('pm').value,a=+$('pa').value;if(!month||!(a>0))return msg('أكمل الشهر والمبلغ',1);
+  if(S.pay.some(p=>p.member_id===m.id&&p.month.slice(0,7)===month)&&!confirm('لهذا العضو دفعة مسجلة في نفس الشهر. إضافة دفعة أخرى؟'))return;
+  run(sb.from('payments').insert({member_id:m.id,month:month+'-01',amount:a,note:clean($('pt').value)||null}),'تمت إضافة الدفعة')};
+ $('pf').oninput=pList;pList();
+}
+function pList(){
+ const r=filt(S.pay,$('pf').value,p=>S.mm.get(p.member_id)?.full_name).sort((a,b)=>a.month<b.month?1:a.month>b.month?-1:b.created_at.localeCompare(a.created_at)).slice(0,60);
+ $('pl').innerHTML='<table><tr><th>الشهر</th><th>الاسم</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr>'+r.map(p=>S.edit===p.id
+  ?`<tr><td><input id="em" type="month" value="${p.month.slice(0,7)}"></td><td>${esc(S.mm.get(p.member_id)?.full_name)}</td><td><input id="ea" type="number" step="any" value="${p.amount}"></td><td><input id="et" value="${esc(p.note||'')}"></td><td><button class="b sm" data-a="ps" data-id="${p.id}">حفظ</button><button class="b sm g" data-a="no">إلغاء</button></td></tr>`
+  :`<tr><td>${ml(p.month)}</td><td>${esc(S.mm.get(p.member_id)?.full_name)}</td><td>${N(p.amount)}</td><td>${esc(p.note||'')}</td><td><button class="b sm g" data-a="pe" data-id="${p.id}">تعديل</button><button class="b sm g" data-a="pd" data-id="${p.id}">حذف</button></td></tr>`).join('')+'</table>'+(S.pay.length>60?'<div class="mu">يعرض آخر 60 دفعة — استخدم التصفية</div>':'');
+}
+
+// الكشف
+function stmt(){
+ const ms=[...new Set(S.pay.map(p=>p.month.slice(0,7)))].sort();
+ const rows=S.mem.map(m=>{const by={};S.pay.forEach(p=>{if(p.member_id===m.id){const k=p.month.slice(0,7);by[k]=(by[k]||0)+Number(p.amount)}});return{n:m.full_name,by,t:Object.values(by).reduce((a,b)=>a+b,0)}}).filter(r=>S.all||r.t>0);
+ return{ms,rows};
+}
+function rView(){
+ const s=stmt(),col=m=>s.rows.reduce((x,r)=>x+(r.by[m]||0),0);
+ $('v').innerHTML=`<div class="noprint"><label class="mu"><input type="checkbox" id="al" ${S.all?'checked':''}>إظهار من لم يدفع أيضاً</label><div style="display:flex;gap:8px"><button class="b" id="xl">تنزيل Excel</button><button class="b g" id="pr">طباعة / PDF</button></div></div><div class="cd w"><table><tr><th>#</th><th>الاسم</th>${s.ms.map(m=>`<th>${ml(m)}</th>`).join('')}<th>المجموع</th></tr>${s.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td>${s.ms.map(m=>`<td>${r.by[m]?N(r.by[m]):''}</td>`).join('')}<td><b>${N(r.t)}</b></td></tr>`).join('')}<tr><td></td><td><b>المجموع</b></td>${s.ms.map(m=>`<td><b>${N(col(m))}</b></td>`).join('')}<td><b>${N(s.rows.reduce((x,r)=>x+r.t,0))}</b></td></tr></table></div>`;
+ $('al').onchange=()=>{S.all=$('al').checked;rView()};
+ $('pr').onclick=()=>window.print();
+ $('xl').onclick=()=>{
+  const a=[['#','الاسم',...s.ms.map(ml),'المجموع'],...s.rows.map((r,i)=>[i+1,r.n,...s.ms.map(m=>r.by[m]||''),r.t]),['','المجموع',...s.ms.map(col),s.rows.reduce((x,r)=>x+r.t,0)]];
+  const d=S.pay.slice().sort((x,y)=>x.month<y.month?-1:x.month>y.month?1:0).map(p=>[p.month.slice(0,7),S.mm.get(p.member_id)?.full_name,Number(p.amount),p.note||'']);
+  const b=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(a),'الكشف');
+  XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['الشهر','الاسم','المبلغ','ملاحظة'],...d]),'الدفعات');
+  b.Workbook={Views:[{RTL:true}]};XLSX.writeFile(b,'كشف_الاشتراكات.xlsx')};
+}
+
+// السجل
+function lView(){
+ const OP={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'};
+ const what=a=>{const x=a.new||a.old;if(a.tbl==='members')return 'عضو: '+esc(x.full_name)+(a.op==='UPDATE'&&a.old.full_name!==a.new.full_name?' (كان: '+esc(a.old.full_name)+')':'')+(a.op==='UPDATE'&&a.old.active!==a.new.active?(a.new.active?' — تفعيل':' — إيقاف'):'');
+  return 'دفعة: '+esc(S.mm.get(x.member_id)?.full_name)+' — '+ml(x.month)+' — '+N(x.amount)+(a.op==='UPDATE'&&a.old.amount!==a.new.amount?' (كان: '+N(a.old.amount)+')':'')};
+ $('v').innerHTML='<div class="cd w"><div class="mu">آخر 100 عملية (تُسجل تلقائياً ولا يمكن تعديلها)</div><table>'+S.aud.map(a=>`<tr><td>${new Date(a.at).toLocaleString('ar',{numberingSystem:'latn'})}</td><td>${OP[a.op]}</td><td>${what(a)}</td></tr>`).join('')+'</table></div>';
+}
+
+// أزرار الجداول
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id;
+ if(a==='no'){S.edit=null;S.tab==='m'?mList():pList()}
+ else if(a==='me'){S.edit=id;mList()}
+ else if(a==='pe'){S.edit=id;pList()}
+ else if(a==='ms'){const n=clean($('en').value);if(!n)return msg('الاسم فارغ',1);
+  if(S.mem.some(m=>m.id!==id&&norm(m.full_name)===norm(n)))return msg('يوجد عضو آخر بنفس الاسم',1);
+  run(sb.from('members').update({full_name:n,phone:clean($('ep').value)||null}).eq('id',id),'تم تعديل العضو')}
+ else if(a==='mt'){const m=S.mm.get(id);if(m.active&&!confirm('إيقاف هذا العضو؟ (تبقى دفعاته محفوظة)'))return;run(sb.from('members').update({active:!m.active}).eq('id',id),'تم')}
+ else if(a==='ps'){const month=$('em').value,am=+$('ea').value;if(!month||!(am>0))return msg('الشهر أو المبلغ غير صحيح',1);
+  run(sb.from('payments').update({month:month+'-01',amount:am,note:clean($('et').value)||null}).eq('id',id),'تم تعديل الدفعة')}
+ else if(a==='pd'){const p=S.pay.find(x=>x.id===id);if(confirm(`حذف دفعة ${S.mm.get(p.member_id)?.full_name} (${N(p.amount)})؟`))run(sb.from('payments').delete().eq('id',id),'تم الحذف (مسجل في السجل)')}
+});
+boot();
+</script></body></html>
