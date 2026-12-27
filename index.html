@@ -3,220 +3,363 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6b4f">
+<meta name="theme-color" content="#111312">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
-<title>ديوان عشيرة الملاعبة — سجل الاشتراكات</title>
+<title>ديوان عشيرة الملاعبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#faf8f4;
-  --cd:#ffffff;
-  --cd-alt:#f6f4ef;
-  --tx:#1d2a24;
-  --mu:#6b756f;
-  --ac:#1f6b4f;
-  --ac-2:#17543d;
-  --hi:#e8f3ee;
-  --warn:#8a5a00;
-  --warn-soft:#fff7e6;
-  --warn-bd:#f0d290;
-  --bd:#e3ded4;
-  --er:#b3261e;
-  --er-soft:#fdecea;
-  --ok:#1b6e44;
-  --ok-soft:#e8f5ee;
-  --sh:0 2px 10px rgba(20,40,32,.05);
-  --r:12px;
+  --bg:#f2f1ec;
+  --surface:#ffffff;
+  --surface-2:#f8f7f3;
+  --ink:#111312;
+  --ink-2:#3a403d;
+  --mu:#6c726e;
+  --line:#dfddd5;
+  --line-2:#eceae3;
+  --brand:#173d2e;
+  --brand-2:#0f2a1f;
+  --brand-soft:#e7efe9;
+  --brass:#b38d46;
+  --brass-soft:#f6efe0;
+  --danger:#b42318;
+  --danger-soft:#fef3f2;
+  --ok:#0f6a43;
+  --ok-soft:#e8f6ef;
+  --dock-bg:rgba(255,255,255,.86);
+  --r-lg:22px;
+  --r-md:14px;
+  --r-sm:10px;
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --bg:#141a17;
-    --cd:#1d2621;
-    --cd-alt:#222e28;
-    --tx:#e8eee9;
-    --mu:#98a49d;
-    --ac:#5fc79b;
-    --ac-2:#47b084;
-    --hi:#22332a;
-    --warn:#f5c86b;
-    --warn-soft:#2d2514;
-    --warn-bd:#5c481c;
-    --bd:#2d3a33;
-    --er:#ff8a80;
-    --er-soft:#381c1a;
+    --bg:#0d0f0e;
+    --surface:#151816;
+    --surface-2:#1b1f1d;
+    --ink:#f2f1ec;
+    --ink-2:#d0d3cf;
+    --mu:#8f9691;
+    --line:#272c29;
+    --line-2:#1f2421;
+    --brand:#3ea97e;
+    --brand-2:#2c8762;
+    --brand-soft:#162920;
+    --brass:#d9b870;
+    --brass-soft:#262014;
+    --danger:#ff8a80;
+    --danger-soft:#301a18;
     --ok:#6ed6a2;
-    --ok-soft:#173024;
-    --sh:0 4px 16px rgba(0,0,0,.28);
+    --ok-soft:#142b21;
+    --dock-bg:rgba(21,24,22,.88);
   }
 }
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--tx);font:15.5px/1.6 "Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:920px;margin:0 auto;padding:14px 12px 34px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+html,body{
+  margin:0;padding:0;overflow-x:hidden;
+  background:var(--bg);color:var(--ink);
+  font:15px/1.6 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+}
 button,input,select{touch-action:manipulation;font-family:inherit}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:riseIn .26s cubic-bezier(.22,.61,.36,1) both}
+@media(prefers-reduced-motion:reduce){.anim{animation:none}}
 
-/* Header */
-.top{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-  padding:13px 16px;margin-bottom:12px;
-  background:var(--cd);border:1px solid var(--bd);border-radius:14px;
-  box-shadow:var(--sh);
-  border-inline-start:4px solid var(--ac);
-}
-.brand h1{font-size:19px;font-weight:800;margin:0;color:var(--tx);line-height:1.25}
-.brand small{display:block;font-size:12.5px;color:var(--mu)}
-.link{
-  background:var(--hi);color:var(--ac);border:1px solid var(--bd);
-  border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:700;
-  transition:.15s ease;white-space:nowrap;
-}
-.link:hover,.link:active{background:var(--ac);color:#fff;border-color:var(--ac)}
+/* Shell */
+.shell{max-width:1040px;margin:0 auto;padding:14px 14px 48px}
 
-/* Messages */
-#msg{min-height:0;font-size:14px;font-weight:500}
+/* Top Editorial Bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;margin-bottom:20px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+}
+.brand-link{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:var(--ink);color:var(--bg);
+  display:grid;place-items:center;
+}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-text strong{font-size:15.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--mu);line-height:1.2}
+.pill-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;
+  background:var(--ink);color:var(--bg);border:1px solid var(--ink);
+  font-size:13.5px;font-weight:600;transition:.16s ease;white-space:nowrap;
+}
+.pill-btn:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.pill-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.pill-btn.ghost:hover{background:var(--surface-2);border-color:var(--ink)}
+
+/* Live toast */
+#msg{min-height:0}
 #msg.show{
-  padding:10px 14px;margin-bottom:12px;border-radius:10px;
-  background:var(--ok-soft);color:var(--ok);border:1px solid rgba(27,110,68,.22);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 16px;margin-bottom:16px;border-radius:var(--r-md);
+  background:var(--ok-soft);color:var(--ok);border:1px solid rgba(15,106,67,.2);
+  font-size:14px;font-weight:500;
 }
-#msg.show.er{background:var(--er-soft);color:var(--er);border-color:rgba(179,38,30,.24)}
+#msg.show.er{background:var(--danger-soft);color:var(--danger);border-color:rgba(180,35,24,.22)}
+.xbtn{background:none;border:0;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px;line-height:1}
 
-/* Cards & Helpers */
-.cd{background:var(--cd);border:1px solid var(--bd);border-radius:var(--r);padding:13px;margin-bottom:12px;box-shadow:var(--sh)}
-.cd-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;font-weight:700}
-.mu{font-size:13px;color:var(--mu)}
-.w{overflow-x:auto;-webkit-overflow-scrolling:touch}
-
-/* Stats */
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.st div{background:var(--cd);border:1px solid var(--bd);border-radius:11px;padding:10px 6px;text-align:center;box-shadow:var(--sh)}
-.st b{display:block;font-size:20px;font-weight:800;color:var(--ac);line-height:1.25}
-.st span{font-size:12px;color:var(--mu)}
-
-/* Tabs */
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{
-  flex:1;min-width:70px;min-height:44px;padding:9px 8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);
-  border-radius:10px;font-size:14.5px;font-weight:700;cursor:pointer;transition:.15s ease;
+/* Public Hero */
+.hero-pub{padding:20px 4px 18px;text-align:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 12px;border-radius:999px;margin-bottom:14px;
+  border:1px solid var(--line);background:var(--surface);
+  font-size:12px;font-weight:600;color:var(--ink-2);
 }
-.tabs button:hover{border-color:var(--ac)}
-.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-
-/* Forms & Buttons */
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.grid .full{grid-column:1 / -1}
-.field label{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin-bottom:4px}
-input,select{
-  width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;
-  background:var(--cd);color:var(--tx);font-size:16px;margin-bottom:0;outline:none;
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand);display:inline-block}
+.hero-pub h1{
+  margin:0 auto 8px;max-width:600px;
+  font-size:clamp(28px,6vw,46px);font-weight:700;line-height:1.18;letter-spacing:-.5px;
 }
-input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--hi)}
-input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--ac);flex-shrink:0}
+.hero-pub p{margin:0 auto 22px;max-width:460px;font-size:15px;color:var(--mu)}
 
-.search-row{display:flex;gap:6px;margin-bottom:10px;align-items:center}
-.search-row input{flex:1;min-width:0}
-.search-row .clr{width:auto;padding:10px 14px;flex-shrink:0}
+/* Oversized Search Pill */
+.omni-search{
+  max-width:640px;margin:0 auto 18px;
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 10px 6px 8px;transition:border-color .16s,box-shadow .16s;
+}
+.omni-search:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(23,61,46,.08)}
+.omni-search .ic{color:var(--mu);padding-inline-start:10px;display:flex;flex-shrink:0}
+.omni-search input{
+  flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+  min-height:44px;padding:8px 6px;font-size:16px;outline:none;
+}
+.omni-clear{
+  border:0;background:var(--surface-2);color:var(--ink-2);
+  border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer;
+  font-size:13px;font-weight:600;
+}
+.omni-clear:hover{background:var(--line-2)}
+
+/* Panels */
+.panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:18px;margin-bottom:14px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line-2);
+}
+.panel-head h2{margin:0;font-size:16.5px;font-weight:700}
+.panel-head .sub{font-size:12.5px;color:var(--mu)}
+
+/* Public index list */
+.idx-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 10px;border-bottom:1px solid var(--line-2);cursor:pointer;
+  transition:background .14s ease,padding .14s ease;border-radius:var(--r-sm);
+}
+.idx-row:last-child{border-bottom:0}
+.idx-row:hover{background:var(--surface-2);padding-inline:14px}
+.idx-left{display:flex;align-items:center;gap:12px;min-width:0}
+.idx-num{font-size:12px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums;width:24px;flex-shrink:0}
+.idx-name{font-size:15.5px;font-weight:600;color:var(--ink)}
+.idx-val{
+  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+  font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;
+  padding:4px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand);
+}
+
+/* Receipt detail card */
+.receipt{
+  max-width:640px;margin:0 auto 16px;
+  background:var(--ink);color:var(--bg);
+  border-radius:var(--r-lg);padding:20px;
+}
+.receipt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.receipt-top h3{margin:0;font-size:18px;font-weight:700}
+.receipt-top .k{font-size:12px;opacity:.7;display:block}
+.receipt-total{font-size:32px;font-weight:700;line-height:1.1;color:var(--brass);font-variant-numeric:tabular-nums}
+.receipt-list{border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.receipt-line{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14.5px;
+}
+.receipt-line:last-child{border-bottom:0}
+.receipt-line b{font-variant-numeric:tabular-nums}
+
+/* Bento KPI Grid */
+.bento{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.kpi{
+  border-radius:var(--r-lg);padding:18px;border:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;justify-content:space-between;min-height:112px;
+}
+.kpi.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpi .lbl{font-size:12.5px;font-weight:500;color:var(--mu);display:flex;align-items:center;justify-content:space-between}
+.kpi.primary .lbl{color:rgba(255,255,255,.72)}
+.kpi .val{font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi.primary .val{color:var(--brass)}
+
+/* Navigation (Desktop top tabs + Mobile floating glass dock) */
+.nav-tabs{
+  display:flex;gap:6px;margin-bottom:16px;padding:5px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+}
+.nav-tabs button{
+  flex:1;min-height:42px;border:0;background:transparent;color:var(--mu);
+  border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.16s ease;
+}
+.nav-tabs button:hover{color:var(--ink)}
+.nav-tabs button.on{background:var(--ink);color:var(--bg)}
+
+/* Forms & Controls */
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fgrid .full{grid-column:1 / -1}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+input.in,select.in{
+  width:100%;min-height:46px;padding:10px 14px;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--surface-2);color:var(--ink);font-size:16px;outline:none;transition:.15s;
+}
+input.in:focus,select.in:focus{border-color:var(--ink);background:var(--surface)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:46px;padding:10px 18px;border-radius:var(--r-md);border:1px solid var(--ink);
+  background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{border-color:var(--ink);background:var(--surface-2)}
+.btn.sm{width:auto;min-height:34px;padding:0 12px;border-radius:999px;font-size:12.5px}
+.btn.danger{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.btn.danger:hover{border-color:var(--danger)}
+.btn.brand{background:var(--brand);border-color:var(--brand);color:#fff}
 
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{
-  background:var(--cd-alt);color:var(--tx);border:1px solid var(--bd);border-radius:8px;
-  padding:6px 13px;min-height:36px;font-size:13.5px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:5px 14px;min-height:34px;font-size:13px;font-weight:600;
+  cursor:pointer;font-variant-numeric:tabular-nums;
 }
-.chip:hover,.chip:active{background:var(--hi);border-color:var(--ac);color:var(--ac)}
+.chip:hover,.chip:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.b{
-  background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;min-height:44px;
-  width:100%;font-size:15px;font-weight:700;cursor:pointer;transition:.15s ease;
+.filter-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.filter-bar input{flex:1;min-width:0}
+
+/* Smart Duplicate Banner */
+.dup{
+  border-radius:var(--r-md);padding:12px 14px;
+  background:var(--brass-soft);border:1px solid var(--brass);color:var(--ink);
 }
-.b:hover,.b:active{background:var(--ac-2)}
-.b.sm{width:auto;min-height:34px;padding:5px 10px;font-size:13px;border-radius:8px;margin:2px}
-.b.g{background:var(--hi);color:var(--tx);border:1px solid var(--bd)}
-.b.g:hover{border-color:var(--ac)}
-.b.d{background:var(--er-soft);color:var(--er);border:1px solid transparent}
-.b.d:hover{border-color:var(--er)}
-.b.wbtn{background:var(--warn);color:#fff}
-
-/* Smart Duplicate Suggestion Box */
-.dup-box{
-  margin-top:8px;padding:10px 12px;border-radius:10px;
-  background:var(--warn-soft);border:1px solid var(--warn-bd);color:var(--warn);
-  font-size:13.5px;
+.dup-title{font-size:13.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dup-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:9px 11px;margin-top:6px;
 }
-.dup-box b{color:var(--tx)}
-.dup-head{font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.dup-item{
-  background:var(--cd);border:1px solid var(--bd);border-radius:9px;
-  padding:8px 10px;margin-top:6px;color:var(--tx);
-  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+.dup-acts{display:flex;gap:5px;flex-wrap:wrap}
+
+/* Badges */
+.tag{
+  display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:var(--brand-soft);color:var(--brand);white-space:nowrap;
 }
-.dup-acts{display:flex;gap:4px;flex-wrap:wrap}
+.tag.off{background:var(--danger-soft);color:var(--danger)}
+.tag.brass{background:var(--brass-soft);color:var(--brass)}
 
-/* Public results */
-.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 8px;min-height:48px;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:6px}
-.r:last-child{border:0}
-.r:hover,.r:active{background:var(--hi)}
-.badge{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--hi);color:var(--ac);white-space:nowrap}
-.badge.off{background:var(--er-soft);color:var(--er)}
-
-/* Standard clean tables (matching the familiar original statement look) */
+/* Clean Statement & Data Tables */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}
-th{color:var(--mu);font-size:13px;font-weight:700}
-tbody tr:hover{background:var(--cd-alt)}
-td input{margin:0;padding:6px 8px;min-width:95px;min-height:38px;font-size:15px}
-.yr-col{background:var(--hi)}
-.stmt-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.stmt-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.stmt-row select{width:auto;min-width:120px}
-.stmt-row input{flex:1;min-width:160px}
-.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mu);cursor:pointer;min-height:36px}
-.btn-pair{display:flex;gap:8px}
-.empty{text-align:center;padding:18px 8px;color:var(--mu);font-size:14px}
-.login-box{max-width:400px;margin:16px auto}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:start;white-space:nowrap}
+th{color:var(--mu);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--surface-2)}
+td input.in{min-width:96px;min-height:38px;padding:6px 8px;font-size:15px}
+.yr-col{background:var(--brand-soft)}
+.num{font-variant-numeric:tabular-nums}
+.mu{font-size:13px;color:var(--mu)}
+.empty{text-align:center;padding:26px 12px;color:var(--mu);font-size:14px}
 
-footer{text-align:center;margin-top:26px;padding:14px 10px;border-top:1px solid var(--bd);font-size:13px;color:var(--mu)}
+.stmt-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.stmt-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stmt-line select.in{width:auto;min-width:128px}
+.stmt-line input.in{flex:1;min-width:160px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);cursor:pointer;min-height:38px}
+.chk input{width:18px;height:18px;accent-color:var(--brand)}
+.pair{display:flex;gap:8px;flex-wrap:wrap}
+.pair .btn{flex:1;min-width:140px}
 
-@media(max-width:600px){
-  .st{grid-template-columns:1fr 1fr}
-  .st div:last-child{grid-column:1 / -1}
-  .grid{grid-template-columns:1fr}
-  .top{padding:12px 14px}
-  .brand h1{font-size:18px}
-  .btn-pair{flex-direction:column}
-  .dup-item{flex-direction:column;align-items:flex-start}
+/* Login */
+.login-wrap{max-width:420px;margin:20px auto}
+
+/* Footer */
+footer{
+  text-align:center;margin-top:32px;padding:18px 10px;
+  border-top:1px solid var(--line);font-size:12.5px;color:var(--mu);
 }
+footer strong{color:var(--ink)}
+
+/* Mobile Bottom Floating Glass Dock */
+@media(max-width:680px){
+  .shell{padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px))}
+  .bento{grid-template-columns:1fr 1fr}
+  .kpi.primary{grid-column:1 / -1;min-height:98px}
+  .kpi{min-height:90px;padding:14px}
+  .fgrid{grid-template-columns:1fr}
+  .nav-tabs{
+    position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    margin:0;z-index:50;padding:6px;
+    background:var(--dock-bg);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 32px rgba(0,0,0,.16);
+    border-color:var(--line);
+  }
+  .nav-tabs button{
+    flex-direction:column;gap:2px;font-size:11.5px;min-height:52px;padding:6px 4px;
+  }
+  .panel{padding:14px;border-radius:18px}
+  .topbar{padding:10px 12px}
+  .dup-row{flex-direction:column;align-items:flex-start}
+}
+
 @media print{
   .noprint{display:none!important}
   body{background:#fff;color:#000}
-  main{max-width:none;padding:0}
-  .top{box-shadow:none;border:0;border-bottom:1px solid #000;border-radius:0;padding:6px 0;margin-bottom:8px}
-  .cd{border:0;box-shadow:none;padding:0}
+  .shell{max-width:none;padding:0}
+  .panel{border:0;padding:0;border-radius:0}
   table{font-size:10px}
-  td,th{padding:4px 5px}
-  .yr-col{background:#f0f0f0}
+  td,th{padding:4px 5px;border-bottom:1px solid #ccc}
+  .yr-col{background:#f2f2f2!important}
 }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div class="brand">
-      <h1>ديوان عشيرة الملاعبة</h1>
-      <small>سجل الاشتراكات والدفعات</small>
+<div class="shell">
+  <header class="topbar noprint">
+    <div class="brand-link">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>ديوان عشيرة الملاعبة</strong>
+        <span>سجل الاشتراكات والدفعات</span>
+      </div>
     </div>
-    <span id="who" class="noprint"></span>
+    <span id="who"></span>
   </header>
 
   <div id="msg" class="noprint" role="status" aria-live="polite"></div>
-  <div id="app"><div class="cd"><div class="empty">جاري تحميل الصفحة…</div></div></div>
+  <main id="app"><div class="panel"><div class="empty">جاري التحميل…</div></div></main>
 
   <footer class="noprint">
     تصميم وتطوير لخدمة ديوان عشيرة الملاعبة — <strong>م. همام الملاعبة</strong>
   </footer>
-</main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -233,33 +376,41 @@ const ml=m=>{if(!m)return'';const p=String(m).slice(0,7).split('-');return new D
 const localYM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const N=n=>Number(n||0).toLocaleString('en');
 
+const ICO={
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  m:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  p:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+  r:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>',
+  l:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>'
+};
+
 const msg=(t,er)=>{
   const el=$('msg');
   if(!t){el.textContent='';el.className='noprint';return}
-  el.innerHTML='<span>'+esc(t)+'</span><button type="button" class="b sm g" style="border:0;background:transparent;padding:0 6px" onclick="msg(\'\')" aria-label="إغلاق">×</button>';
-  el.className='noprint show'+(er?' er':'');
+  el.innerHTML='<span>'+esc(t)+'</span><button type="button" class="xbtn" onclick="msg(\'\')" aria-label="إغلاق">×</button>';
+  el.className='noprint show anim'+(er?' er':'');
 };
 
 let sb=null;
 function initSupabase(){
   if(typeof window.supabase==='undefined'||!window.supabase.createClient){
     $('who').innerHTML='';
-    $('app').innerHTML='<div class="cd"><div class="empty">تعذر تحميل الاتصال بقاعدة البيانات.<br>تحقق من اتصال الإنترنت أو افتح الرابط من متصفح Chrome/Safari مباشرة.</div><div style="margin-top:10px;text-align:center"><button class="b" style="max-width:220px" onclick="location.reload()">إعادة المحاولة</button></div></div>';
+    $('app').innerHTML='<div class="panel"><div class="empty">تعذر تحميل الاتصال بقاعدة البيانات.<br>تحقق من الإنترنت أو افتح الرابط عبر Chrome / Safari مباشرة.</div><div style="text-align:center;margin-top:8px"><button class="btn" style="max-width:220px" onclick="location.reload()">إعادة المحاولة</button></div></div>';
     return false;
   }
   try{
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     return true;
   }catch(e){
-    $('app').innerHTML='<div class="cd"><div class="empty">حدث خطأ أثناء تهيئة الاتصال. أعد تحميل الصفحة.</div></div>';
+    $('app').innerHTML='<div class="panel"><div class="empty">حدث خطأ في تهيئة الاتصال. أعد تحميل الصفحة.</div></div>';
     return false;
   }
 }
 
-const S={mem:[],pay:[],aud:[],mm:new Map(),tab:'m',edit:null,all:false,year:null,rq:'',lastMonth:null,prefillMember:null};
+const S={mem:[],pay:[],aud:[],mm:new Map(),tab:'p',edit:null,all:false,year:null,rq:'',lastMonth:null,prefillMember:null};
 let timer,detReq=0,searchReq=0,dupTimer=0;
 
-// كلمات العائلة الشائعة التي تُستبعد من مطابقة التشابه حتى لا تتشابه أسماء أشخاص مختلفين
+// كشف التشابه الذكي بين الأسماء الثلاثية والرباعية مع استبعاد اسم العائلة
 const FAMILY_STOP=new Set(['الملاعبه','ملاعبه','ال']);
 function nameTokens(full){
   return norm(full).split(' ').filter(w=>w.length>=2&&!FAMILY_STOP.has(w));
@@ -272,11 +423,10 @@ function findSimilarMembers(rawName){
   const similar=[];
   for(let i=0;i<S.mem.length;i++){
     const m=S.mem[i];
-    const mNorm=norm(m.full_name);
-    if(mNorm===nNorm){exact=m;continue}
+    if(norm(m.full_name)===nNorm){exact=m;continue}
     const mTok=nameTokens(m.full_name);
     if(mTok.length<2)continue;
-    const setIn=new Set(inTok),setM=new Set(mTok);
+    const setM=new Set(mTok);
     let common=0;
     inTok.forEach(t=>{if(setM.has(t))common++});
     const minLen=Math.min(inTok.length,mTok.length);
@@ -285,7 +435,7 @@ function findSimilarMembers(rawName){
     const highOverlap=(common>=2&&(common/Math.max(inTok.length,mTok.length))>=0.6);
     if(sameFirstTwo||isSubset||highOverlap){
       const score=(isSubset?3:0)+(sameFirstTwo?2:0)+(common/Math.max(inTok.length,mTok.length));
-      similar.push({m,score,isSubset,sameFirstTwo});
+      similar.push({m,score});
     }
   }
   similar.sort((a,b)=>b.score-a.score);
@@ -294,15 +444,21 @@ function findSimilarMembers(rawName){
 
 // ---------- عام: البحث ----------
 function publicView(){
-  $('who').innerHTML='<button class="link" id="go">دخول الأدمن</button>';
+  $('who').innerHTML='<button class="pill-btn" id="go">دخول الأدمن</button>';
   $('go').onclick=loginView;
   $('app').innerHTML=`
-    <div class="search-row">
-      <input id="q" placeholder="ابحث عن اسمك (3 أحرف على الأقل)…" autocomplete="off">
-      <button class="b g clr" id="qclr" type="button">مسح</button>
-    </div>
+    <section class="hero-pub anim">
+      <div class="eyebrow"><span class="dot"></span><span>متصل بسجل الديوان · ${new Date().getFullYear()}</span></div>
+      <h1>استعلم عن اشتراكاتك</h1>
+      <p>ابحث باسمك الثلاثي أو الرباعي لعرض إجمالي مساهماتك وتفاصيل الدفعات الشهرية فوراً.</p>
+      <div class="omni-search">
+        <span class="ic">${ICO.search}</span>
+        <input id="q" placeholder="اكتب اسمك (3 أحرف على الأقل)…" autocomplete="off">
+        <button class="omni-clear" id="qclr" type="button">مسح</button>
+      </div>
+    </section>
     <div id="det"></div>
-    <div class="cd" id="res"><div class="empty">اكتب اسمك أو جزءاً منه لعرض سجل دفعاتك</div></div>`;
+    <section class="panel anim" id="res"><div class="empty">ابدأ بكتابة اسمك أو جزء منه أعلاه</div></section>`;
   $('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,260)};
   $('qclr').onclick=()=>{$('q').value='';$('det').innerHTML='';search();$('q').focus()};
 }
@@ -311,7 +467,7 @@ async function search(){
   if(norm(q).length<3){
     searchReq++;
     $('det').innerHTML='';
-    $('res').innerHTML='<div class="empty">اكتب 3 أحرف على الأقل</div>';
+    $('res').innerHTML='<div class="empty">اكتب 3 أحرف على الأقل للبحث</div>';
     return;
   }
   const req=++searchReq;
@@ -320,10 +476,14 @@ async function search(){
     const{data,error}=await sb.rpc('public_lookup',{q});
     if(req!==searchReq)return;
     if(error)return $('res').innerHTML='<div class="empty">تعذر البحث، حاول لاحقاً</div>';
-    $('res').innerHTML=data&&data.length
-      ?data.map(r=>`<div class="r" data-id="${esc(r.id)}" data-n="${esc(r.full_name)}"><span>${esc(r.full_name)}</span><span class="badge">${N(r.total)}</span></div>`).join('')
-      :'<div class="empty">لا توجد نتائج مطابقة</div>';
-    document.querySelectorAll('.r').forEach(el=>el.onclick=()=>detail(el.dataset.id,el.dataset.n));
+    if(!data||!data.length){$('res').innerHTML='<div class="empty">لا توجد نتائج مطابقة</div>';return}
+    $('res').innerHTML=`
+      <div class="panel-head"><h2>نتائج البحث</h2><span class="sub">${N(data.length)} نتيجة</span></div>
+      ${data.map((r,i)=>`<div class="idx-row" data-id="${esc(r.id)}" data-n="${esc(r.full_name)}">
+        <div class="idx-left"><span class="idx-num">${String(i+1).padStart(2,'0')}</span><span class="idx-name">${esc(r.full_name)}</span></div>
+        <span class="idx-val">${N(r.total)} ←</span>
+      </div>`).join('')}`;
+    document.querySelectorAll('.idx-row').forEach(el=>el.onclick=()=>detail(el.dataset.id,el.dataset.n));
   }catch(e){
     if(req!==searchReq)return;
     $('res').innerHTML='<div class="empty">تعذر الاتصال، تحقق من الإنترنت</div>';
@@ -331,41 +491,42 @@ async function search(){
 }
 async function detail(id,n){
   const req=++detReq;
-  $('det').innerHTML='<div class="cd"><div class="empty">جاري تحميل الدفعات…</div></div>';
+  $('det').innerHTML='<div class="panel"><div class="empty">جاري تحميل التفاصيل…</div></div>';
   try{
     const{data,error}=await sb.rpc('public_details',{mid:id});
     if(req!==detReq)return;
-    if(error){$('det').innerHTML='<div class="cd"><div class="empty">تعذر تحميل تفاصيل الدفعات</div></div>';return}
+    if(error){$('det').innerHTML='<div class="panel"><div class="empty">تعذر تحميل تفاصيل الدفعات</div></div>';return}
     const rows=data||[];
     const t=rows.reduce((s,p)=>s+Number(p.amount||0),0);
     $('det').innerHTML=`
-      <div class="cd">
-        <div class="cd-title"><span>${esc(n)}</span><span class="badge">الإجمالي: ${N(t)}</span></div>
-        <div class="w">
-          <table>
-            <tr><th>الشهر</th><th>المبلغ</th></tr>
-            ${rows.map(p=>`<tr><td>${ml(p.month)}</td><td><b>${N(p.amount)}</b></td></tr>`).join('')||'<tr><td colspan="2" class="empty">لا توجد دفعات مسجلة</td></tr>'}
-          </table>
+      <div class="receipt anim">
+        <div class="receipt-top">
+          <div><span class="k">سجل دفعات العضو</span><h3>${esc(n)}</h3></div>
+          <div style="text-align:end"><span class="k">الإجمالي</span><div class="receipt-total">${N(t)}</div></div>
+        </div>
+        <div class="receipt-list">
+          ${rows.length?rows.map(p=>`<div class="receipt-line"><span>${ml(p.month)}</span><b>${N(p.amount)}</b></div>`).join(''):'<div class="receipt-line" style="opacity:.7">لا توجد دفعات مسجلة</div>'}
         </div>
       </div>`;
+    $('det').scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){
     if(req!==detReq)return;
-    $('det').innerHTML='<div class="cd"><div class="empty">تعذر تحميل تفاصيل الدفعات</div></div>';
+    $('det').innerHTML='<div class="panel"><div class="empty">تعذر تحميل تفاصيل الدفعات</div></div>';
   }
 }
 
 // ---------- دخول الأدمن ----------
 function loginView(){
   msg('');
-  $('who').innerHTML='<button class="link" id="bk">رجوع</button>';
+  $('who').innerHTML='<button class="pill-btn ghost" id="bk">رجوع للبحث</button>';
   $('bk').onclick=publicView;
   $('app').innerHTML=`
-    <div class="cd login-box">
-      <div class="cd-title"><span>دخول الأدمن</span></div>
-      <div class="grid">
-        <div class="field full"><label for="em">البريد الإلكتروني</label><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username"></div>
-        <div class="field full"><label for="pw">كلمة المرور</label><input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password"></div>
-        <div class="full"><button class="b" id="in">دخول</button></div>
+    <div class="panel login-wrap anim">
+      <div class="panel-head"><h2>دخول الأدمن</h2><span class="sub">الإدارة فقط</span></div>
+      <div class="fgrid">
+        <div class="field full"><label for="em">البريد الإلكتروني</label><input class="in" id="em" type="email" placeholder="example@mail.com" autocomplete="username"></div>
+        <div class="field full"><label for="pw">كلمة المرور</label><input class="in" id="pw" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <div class="full"><button class="btn" id="in">دخول</button></div>
       </div>
     </div>`;
   const go=async()=>{
@@ -383,6 +544,7 @@ function loginView(){
   $('pw').onkeydown=e=>{if(e.key==='Enter')go()};
   $('em').onkeydown=e=>{if(e.key==='Enter')$('pw').focus()};
 }
+
 async function boot(){
   if(!sb&&!initSupabase())return;
   try{
@@ -418,9 +580,14 @@ async function load(){
 }
 
 // ---------- لوحة الأدمن ----------
-const TABS={m:'الأعضاء',p:'الدفعات',r:'الكشف',l:'السجل'};
+const NAV=[
+  {k:'p',v:'الدفعات'},
+  {k:'r',v:'الكشف'},
+  {k:'m',v:'الأعضاء'},
+  {k:'l',v:'السجل'}
+];
 function adminView(){
-  $('who').innerHTML='<button class="link" id="out">تسجيل الخروج</button>';
+  $('who').innerHTML='<button class="pill-btn ghost" id="out">خروج</button>';
   $('out').onclick=async()=>{await sb.auth.signOut().catch(()=>{});msg('');publicView()};
   const activeCount=S.mem.filter(m=>m.active).length;
   const tot=S.pay.reduce((s,p)=>s+Number(p.amount||0),0);
@@ -429,17 +596,17 @@ function adminView(){
   const latestYearTot=S.pay.filter(p=>String(p.month||'').startsWith(latestYear+'-')).reduce((s,p)=>s+Number(p.amount||0),0);
 
   $('app').innerHTML=`
-    <div class="st noprint">
-      <div><b>${N(activeCount)}</b><span>عضو نشط</span></div>
-      <div><b>${N(tot)}</b><span>إجمالي الاشتراكات</span></div>
-      <div><b>${N(latestYearTot)}</b><span>دفعات ${latestYear}</span></div>
-    </div>
-    <div class="tabs noprint">
-      ${Object.entries(TABS).map(([k,v])=>`<button type="button" data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('')}
-    </div>
-    <div id="v"></div>`;
+    <section class="bento noprint anim">
+      <div class="kpi primary"><div class="lbl"><span>إجمالي الاشتراكات</span><span>الكل</span></div><div class="val">${N(tot)}</div></div>
+      <div class="kpi"><div class="lbl"><span>الأعضاء النشطون</span></div><div class="val">${N(activeCount)}</div></div>
+      <div class="kpi"><div class="lbl"><span>دفعات ${latestYear}</span></div><div class="val">${N(latestYearTot)}</div></div>
+    </section>
+    <nav class="nav-tabs noprint" aria-label="القائمة الرئيسية">
+      ${NAV.map(n=>`<button type="button" data-t="${n.k}" class="${S.tab===n.k?'on':''}">${ICO[n.k]}<span>${n.v}</span></button>`).join('')}
+    </nav>
+    <div id="v" class="anim"></div>`;
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.edit=null;msg('');adminView()});
-  ({m:mView,p:pView,r:rView,l:lView}[S.tab]||mView)();
+  ({m:mView,p:pView,r:rView,l:lView}[S.tab]||pView)();
 }
 const filt=(rows,q,get)=>{const w=norm(q).split(' ').filter(Boolean);return rows.filter(r=>{const x=norm(get(r));return w.every(k=>x.includes(k))})};
 async function run(p,ok){
@@ -452,7 +619,7 @@ async function run(p,ok){
   }
 }
 
-// ---------- الأعضاء (مع كشف تلقائي لتشابه الأسماء الثلاثي/الرباعي) ----------
+// ---------- الأعضاء ----------
 function renderDupCheck(showForceBtn){
   const box=$('mdup');
   if(!box)return;
@@ -465,13 +632,13 @@ function renderDupCheck(showForceBtn){
   if(res.exact){
     const m=res.exact,c=cntMap.get(m.id)||0;
     box.innerHTML=`
-      <div class="dup-box">
-        <div class="dup-head"><span>⚠️ هذا الاسم مسجل مسبقاً بالكامل</span></div>
-        <div class="dup-item">
-          <div><b>${esc(m.full_name)}</b> <span class="badge ${m.active?'':'off'}">${m.active?'نشط':'موقوف'}</span> <span class="mu">(${c} دفعة)</span></div>
+      <div class="dup">
+        <div class="dup-title">هذا الاسم مسجل مسبقاً بالكامل</div>
+        <div class="dup-row">
+          <div><b>${esc(m.full_name)}</b> <span class="tag ${m.active?'':'off'}">${m.active?'نشط':'موقوف'}</span> <span class="mu">(${c} دفعة)</span></div>
           <div class="dup-acts">
-            ${m.active?`<button type="button" class="b sm" data-a="mqp" data-id="${m.id}">+ دفعة</button>`:''}
-            <button type="button" class="b sm g" data-a="me" data-id="${m.id}">تعديل</button>
+            ${m.active?`<button type="button" class="btn sm brand" data-a="mqp" data-id="${m.id}">+ دفعة</button>`:''}
+            <button type="button" class="btn sm sec" data-a="me" data-id="${m.id}">تعديل</button>
           </div>
         </div>
       </div>`;
@@ -480,32 +647,28 @@ function renderDupCheck(showForceBtn){
   if(!res.similar.length){box.innerHTML='';return}
 
   box.innerHTML=`
-    <div class="dup-box">
-      <div class="dup-head">
-        <span>⚠️ يوجد أعضاء بأسماء مشابهة — تأكد قبل الإضافة حتى لا يتكرر العضو</span>
-      </div>
+    <div class="dup">
+      <div class="dup-title">يوجد أعضاء بأسماء مشابهة — تأكد قبل الإضافة حتى لا يتكرر العضو</div>
       ${res.similar.map(x=>{
         const m=x.m,c=cntMap.get(m.id)||0;
-        const canUpdate=norm(m.full_name)!==norm(raw);
-        return `<div class="dup-item">
+        return `<div class="dup-row">
           <div>
             <b>${esc(m.full_name)}</b>
-            <span class="badge ${m.active?'':'off'}">${m.active?'نشط':'موقوف'}</span>
-            <div class="mu">${c} دفعة${m.phone?' — '+esc(m.phone):''}</div>
+            <span class="tag ${m.active?'':'off'}">${m.active?'نشط':'موقوف'}</span>
+            <div class="mu">${c} دفعة${m.phone?' · '+esc(m.phone):''}</div>
           </div>
           <div class="dup-acts">
-            ${canUpdate?`<button type="button" class="b sm wbtn" data-a="mren" data-id="${m.id}">تحديث اسمه إلى «${esc(raw)}»</button>`:''}
-            ${m.active?`<button type="button" class="b sm" data-a="mqp" data-id="${m.id}">+ دفعة له</button>`:''}
+            <button type="button" class="btn sm brand" data-a="mren" data-id="${m.id}">تحديث اسمه إلى «${esc(raw)}»</button>
+            ${m.active?`<button type="button" class="btn sm sec" data-a="mqp" data-id="${m.id}">+ دفعة له</button>`:''}
           </div>
         </div>`;
       }).join('')}
-      ${showForceBtn?`<div style="margin-top:8px"><button type="button" class="b sm g" id="forceAdd">هذا شخص آخر مختلف — أضفه كعضو جديد</button></div>`:''}
+      ${showForceBtn?`<div style="margin-top:8px"><button type="button" class="btn sm sec" id="forceAdd">هذا شخص آخر مختلف — أضفه كعضو جديد</button></div>`:''}
     </div>`;
   const fb=$('forceAdd');
   if(fb){
     fb.onclick=()=>{
-      const n=clean($('mn').value);
-      if(!n)return;
+      const n=clean($('mn').value);if(!n)return;
       run(sb.from('members').insert({full_name:n,phone:clean($('mp').value)||null}),'تمت إضافة العضو الجديد');
     };
   }
@@ -513,31 +676,33 @@ function renderDupCheck(showForceBtn){
 
 function mView(){
   $('v').innerHTML=`
-    <div class="cd noprint">
-      <div class="cd-title"><span>إضافة عضو جديد</span></div>
-      <div class="grid">
-        <div class="field"><label for="mn">الاسم الكامل</label><input id="mn" placeholder="مثال: خالد عطية عبدالحميد الملاعبة" autocomplete="off"></div>
-        <div class="field"><label for="mp">الهاتف (اختياري)</label><input id="mp" type="tel" placeholder="07XXXXXXXX"></div>
+    <div class="panel noprint">
+      <div class="panel-head"><h2>إضافة عضو جديد</h2><span class="sub">يكشف تلقائياً الأسماء المتشابهة</span></div>
+      <div class="fgrid">
+        <div class="field"><label for="mn">الاسم الكامل</label><input class="in" id="mn" placeholder="مثال: خالد عطية عبدالحميد الملاعبة" autocomplete="off"></div>
+        <div class="field"><label for="mp">الهاتف (اختياري)</label><input class="in" id="mp" type="tel" placeholder="07XXXXXXXX"></div>
         <div class="full" id="mdup"></div>
-        <div class="full"><button class="b" id="am">إضافة عضو</button></div>
+        <div class="full"><button class="btn" id="am">إضافة عضو</button></div>
       </div>
     </div>
-    <div class="search-row">
-      <input id="mf" placeholder="بحث في الأعضاء…">
-      <button class="b g clr" id="mclr" type="button">مسح</button>
-    </div>
-    <div class="cd w" id="ml"></div>`;
+    <div class="panel">
+      <div class="filter-bar">
+        <input class="in" id="mf" placeholder="بحث في الأعضاء…">
+        <button class="btn sm sec" id="mclr" type="button" style="min-height:46px;padding:0 16px">مسح</button>
+      </div>
+      <div class="scroll" id="ml"></div>
+    </div>`;
   $('mn').oninput=()=>{clearTimeout(dupTimer);dupTimer=setTimeout(()=>renderDupCheck(false),180)};
   $('am').onclick=()=>{
     const n=clean($('mn').value);if(!n)return msg('اكتب الاسم',1);
     const res=findSimilarMembers(n);
     if(res.exact){
       renderDupCheck(false);
-      return msg('الاسم موجود مسبقاً ('+res.exact.full_name+'). إذا كان شخصاً آخر أضف ما يميزه كاسم الجد الرابع.',1);
+      return msg('الاسم موجود مسبقاً ('+res.exact.full_name+').',1);
     }
     if(res.similar.length){
       renderDupCheck(true);
-      msg('تأكد من الأسماء المشابهة الظاهرة أسفل الاسم أولاً، أو اضغط «أضفه كعضو جديد» إذا كان شخصاً مختلفاً.',1);
+      msg('تأكد من الأسماء المشابهة أسفل الخانة، أو اضغط «أضفه كعضو جديد».',1);
       $('mdup').scrollIntoView({behavior:'smooth',block:'nearest'});
       return;
     }
@@ -558,20 +723,20 @@ function mList(){
       const c=cntMap.get(m.id)||0;
       if(S.edit===m.id){
         return `<tr>
-          <td><input id="en" value="${esc(m.full_name)}"></td>
-          <td><input id="ep" type="tel" value="${esc(m.phone||'')}"></td>
-          <td>${c}</td>
-          <td><button class="b sm" data-a="ms" data-id="${m.id}">حفظ</button><button class="b sm g" data-a="no">إلغاء</button></td>
+          <td><input class="in" id="en" value="${esc(m.full_name)}"></td>
+          <td><input class="in" id="ep" type="tel" value="${esc(m.phone||'')}"></td>
+          <td class="num">${c}</td>
+          <td><button class="btn sm brand" data-a="ms" data-id="${m.id}">حفظ</button><button class="btn sm sec" data-a="no">إلغاء</button></td>
         </tr>`;
       }
       return `<tr style="${m.active?'':'opacity:.55'}">
-        <td><b>${esc(m.full_name)}</b> ${m.active?'':'<span class="badge off">موقوف</span>'}</td>
-        <td class="mu">${esc(m.phone||'')}</td>
-        <td>${c}</td>
+        <td><b>${esc(m.full_name)}</b> ${m.active?'':'<span class="tag off">موقوف</span>'}</td>
+        <td class="mu num">${esc(m.phone||'—')}</td>
+        <td class="num">${c}</td>
         <td>
-          ${m.active?`<button class="b sm" data-a="mqp" data-id="${m.id}">+ دفعة</button>`:''}
-          <button class="b sm g" data-a="me" data-id="${m.id}">تعديل</button>
-          <button class="b sm ${m.active?'d':'g'}" data-a="mt" data-id="${m.id}">${m.active?'إيقاف':'تفعيل'}</button>
+          ${m.active?`<button class="btn sm brand" data-a="mqp" data-id="${m.id}">+ دفعة</button>`:''}
+          <button class="btn sm sec" data-a="me" data-id="${m.id}">تعديل</button>
+          <button class="btn sm ${m.active?'danger':'sec'}" data-a="mt" data-id="${m.id}">${m.active?'إيقاف':'تفعيل'}</button>
         </td>
       </tr>`;
     }).join('')}</tbody></table>`;
@@ -585,21 +750,21 @@ function pView(){
   const preName=S.prefillMember||'';
   S.prefillMember=null;
   $('v').innerHTML=`
-    <div class="cd noprint">
-      <div class="cd-title"><span>تسجيل دفعة جديدة</span><span class="mu">العضو الجديد يُضاف من تبويب الأعضاء</span></div>
-      <div class="grid">
+    <div class="panel noprint">
+      <div class="panel-head"><h2>تسجيل دفعة جديدة</h2><span class="sub">اختر العضو من القائمة</span></div>
+      <div class="fgrid">
         <div class="field full">
-          <label for="pn">اسم العضو (اختر من القائمة)</label>
-          <input id="pn" list="dl" placeholder="ابحث واختر الاسم…" value="${esc(preName)}">
+          <label for="pn">اسم العضو</label>
+          <input class="in" id="pn" list="dl" placeholder="ابحث واختر الاسم…" value="${esc(preName)}">
           <datalist id="dl">${S.mem.filter(m=>m.active).map(m=>`<option value="${esc(m.full_name)}">`).join('')}</datalist>
         </div>
         <div class="field">
           <label for="pm">الشهر</label>
-          <input id="pm" type="month" value="${mo}">
+          <input class="in" id="pm" type="month" value="${mo}">
         </div>
         <div class="field">
           <label for="pa">المبلغ</label>
-          <input id="pa" type="number" inputmode="decimal" min="0.01" step="any" placeholder="المبلغ">
+          <input class="in" id="pa" type="number" inputmode="decimal" min="0.01" step="any" placeholder="0">
           <div class="chips" aria-label="مبالغ سريعة">
             <button type="button" class="chip" data-amt="5">5</button>
             <button type="button" class="chip" data-amt="10">10</button>
@@ -607,15 +772,17 @@ function pView(){
             <button type="button" class="chip" data-amt="50">50</button>
           </div>
         </div>
-        <div class="field full"><label for="pt">ملاحظة (اختياري)</label><input id="pt" placeholder="مثال: نقداً / تحويل بنكي"></div>
-        <div class="full"><button class="b" id="ap">إضافة دفعة</button></div>
+        <div class="field full"><label for="pt">ملاحظة (اختياري)</label><input class="in" id="pt" placeholder="مثال: نقداً / تحويل بنكي"></div>
+        <div class="full"><button class="btn" id="ap">حفظ الدفعة</button></div>
       </div>
     </div>
-    <div class="search-row">
-      <input id="pf" placeholder="تصفية الدفعات بالاسم…">
-      <button class="b g clr" id="pclr" type="button">مسح</button>
-    </div>
-    <div class="cd w" id="pl"></div>`;
+    <div class="panel">
+      <div class="filter-bar">
+        <input class="in" id="pf" placeholder="تصفية الدفعات بالاسم…">
+        <button class="btn sm sec" id="pclr" type="button" style="min-height:46px;padding:0 16px">مسح</button>
+      </div>
+      <div class="scroll" id="pl"></div>
+    </div>`;
   document.querySelectorAll('.chip[data-amt]').forEach(c=>c.onclick=()=>{$('pa').value=c.dataset.amt;$('pa').focus()});
   $('pm').onchange=()=>{S.lastMonth=$('pm').value};
   $('ap').onclick=()=>{
@@ -642,24 +809,24 @@ function pList(){
       const mName=esc(S.mm.get(p.member_id)?.full_name||'عضو غير معروف');
       if(S.edit===p.id){
         return `<tr>
-          <td><input id="em" type="month" value="${String(p.month||'').slice(0,7)}"></td>
+          <td><input class="in" id="em" type="month" value="${String(p.month||'').slice(0,7)}"></td>
           <td>${mName}</td>
-          <td><input id="ea" type="number" inputmode="decimal" min="0.01" step="any" value="${p.amount}"></td>
-          <td><input id="et" value="${esc(p.note||'')}"></td>
-          <td><button class="b sm" data-a="ps" data-id="${p.id}">حفظ</button><button class="b sm g" data-a="no">إلغاء</button></td>
+          <td><input class="in" id="ea" type="number" inputmode="decimal" min="0.01" step="any" value="${p.amount}"></td>
+          <td><input class="in" id="et" value="${esc(p.note||'')}"></td>
+          <td><button class="btn sm brand" data-a="ps" data-id="${p.id}">حفظ</button><button class="btn sm sec" data-a="no">إلغاء</button></td>
         </tr>`;
       }
       return `<tr>
         <td>${ml(p.month)}</td>
         <td><b>${mName}</b></td>
-        <td><b>${N(p.amount)}</b></td>
+        <td class="num"><b>${N(p.amount)}</b></td>
         <td class="mu">${esc(p.note||'')}</td>
-        <td><button class="b sm g" data-a="pe" data-id="${p.id}">تعديل</button><button class="b sm d" data-a="pd" data-id="${p.id}">حذف</button></td>
+        <td><button class="btn sm sec" data-a="pe" data-id="${p.id}">تعديل</button><button class="btn sm danger" data-a="pd" data-id="${p.id}">حذف</button></td>
       </tr>`;
-    }).join('')}</tbody></table>`+(allFiltered.length>60?`<div class="mu" style="margin-top:8px">يعرض آخر 60 دفعة من أصل ${N(allFiltered.length)} — استخدم التصفية بالاسم</div>`:'');
+    }).join('')}</tbody></table>`+(allFiltered.length>60?`<div class="mu" style="margin-top:8px">يعرض أحدث 60 دفعة من أصل ${N(allFiltered.length)} — استخدم التصفية</div>`:'');
 }
 
-// ---------- الكشف (نفس تصميم الكشف الأصلي البسيط + تجميع السنوات السابقة) ----------
+// ---------- الكشف (جدول نظيف وبسيط مع تجميع السنوات السابقة) ----------
 function stmt(year){
   const allYears=[...new Set(S.pay.map(p=>String(p.month||'').slice(0,4)).filter(Boolean))].sort();
   const targetYear=(year&&allYears.includes(year))?year:(allYears[allYears.length-1]||String(new Date().getFullYear()));
@@ -700,40 +867,46 @@ function rView(){
     .map(y=>`<option value="${y}" ${y===s.targetYear?'selected':''}>سنة ${y}</option>`).join('');
 
   $('v').innerHTML=`
-    <div class="noprint stmt-ctrl">
-      <div class="stmt-row">
-        <label class="mu" for="yr">السنة:</label>
-        <select id="yr">${yearOpts}</select>
-        <label class="chk"><input type="checkbox" id="al" ${S.all?'checked':''}>إظهار من لم يدفع أيضاً</label>
-        <input id="rq" placeholder="بحث سريع في الكشف…" value="${esc(S.rq)}">
-      </div>
-      <div class="btn-pair">
-        <button class="b" id="xl">تنزيل Excel</button>
-        <button class="b g" id="pr">طباعة / PDF</button>
+    <div class="panel noprint">
+      <div class="stmt-tools">
+        <div class="stmt-line">
+          <select class="in" id="yr" aria-label="سنة الكشف">${yearOpts}</select>
+          <input class="in" id="rq" placeholder="بحث سريع في الكشف…" value="${esc(S.rq)}">
+          <label class="chk"><input type="checkbox" id="al" ${S.all?'checked':''}>إظهار من لم يدفع أيضاً</label>
+        </div>
+        <div class="pair">
+          <button class="btn brand" id="xl">تنزيل Excel</button>
+          <button class="btn sec" id="pr">طباعة / PDF</button>
+        </div>
       </div>
     </div>
-    <div class="cd w">
-      <div class="mu" style="margin-bottom:6px">كشف سنة ${s.targetYear}${s.prevYears.length?' — يشمل مجموع '+s.prevYears.join(' و '):''} (${N(rows.length)} عضو)</div>
-      ${rows.length?`<table>
-        <tr>
-          <th>#</th>
-          <th>الاسم</th>
-          ${s.cols.map(c=>`<th class="${c.type==='year'?'yr-col':''}">${esc(c.label)}</th>`).join('')}
-          <th>المجموع</th>
-        </tr>
-        ${rows.map((r,i)=>`<tr>
-          <td>${i+1}</td>
-          <td>${esc(r.n)}</td>
-          ${s.cols.map(c=>`<td class="${c.type==='year'?'yr-col':''}">${r.by[c.key]?N(r.by[c.key]):''}</td>`).join('')}
-          <td><b>${N(r.t)}</b></td>
-        </tr>`).join('')}
-        <tr>
-          <td></td>
-          <td><b>المجموع</b></td>
-          ${s.cols.map(c=>`<td class="${c.type==='year'?'yr-col':''}"><b>${N(col(c.key))}</b></td>`).join('')}
-          <td><b>${N(grandTotal)}</b></td>
-        </tr>
-      </table>`:'<div class="empty">لا توجد بيانات مطابقة في هذه السنة</div>'}
+    <div class="panel">
+      <div class="panel-head">
+        <h2>كشف سنة ${s.targetYear}${s.prevYears.length?' — يشمل مجموع '+s.prevYears.join(' و '):''}</h2>
+        <span class="sub">${N(rows.length)} عضو</span>
+      </div>
+      <div class="scroll">
+        ${rows.length?`<table>
+          <tr>
+            <th>#</th>
+            <th>الاسم</th>
+            ${s.cols.map(c=>`<th class="${c.type==='year'?'yr-col':''}">${esc(c.label)}</th>`).join('')}
+            <th>المجموع</th>
+          </tr>
+          ${rows.map((r,i)=>`<tr>
+            <td class="num mu">${i+1}</td>
+            <td>${esc(r.n)}</td>
+            ${s.cols.map(c=>`<td class="num ${c.type==='year'?'yr-col':''}">${r.by[c.key]?N(r.by[c.key]):''}</td>`).join('')}
+            <td class="num"><b>${N(r.t)}</b></td>
+          </tr>`).join('')}
+          <tr>
+            <td></td>
+            <td><b>المجموع</b></td>
+            ${s.cols.map(c=>`<td class="num ${c.type==='year'?'yr-col':''}"><b>${N(col(c.key))}</b></td>`).join('')}
+            <td class="num"><b>${N(grandTotal)}</b></td>
+          </tr>
+        </table>`:'<div class="empty">لا توجد بيانات مطابقة في هذه السنة</div>'}
+      </div>
     </div>`;
 
   $('yr').onchange=()=>{S.year=$('yr').value;rView()};
@@ -762,22 +935,25 @@ function rView(){
 // ---------- السجل ----------
 function lView(){
   const OP={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'};
+  const CLS={INSERT:'',UPDATE:'brass',DELETE:'off'};
   const what=a=>{
     const x=a.new||a.old;
     if(!x)return '—';
     if(a.tbl==='members'){
-      return 'عضو: '+esc(x.full_name)
+      return 'عضو: <b>'+esc(x.full_name)+'</b>'
         +(a.op==='UPDATE'&&a.old&&a.new&&a.old.full_name!==a.new.full_name?' (كان: '+esc(a.old.full_name)+')':'')
         +(a.op==='UPDATE'&&a.old&&a.new&&a.old.active!==a.new.active?(a.new.active?' — تفعيل':' — إيقاف'):'');
     }
     const name=S.mm.get(x.member_id)?.full_name||'عضو غير معروف';
-    return 'دفعة: '+esc(name)+' — '+ml(x.month)+' — '+N(x.amount)
+    return 'دفعة: <b>'+esc(name)+'</b> — '+ml(x.month)+' — <b class="num">'+N(x.amount)+'</b>'
       +(a.op==='UPDATE'&&a.old&&a.new&&Number(a.old.amount)!==Number(a.new.amount)?' (كان: '+N(a.old.amount)+')':'');
   };
   $('v').innerHTML=`
-    <div class="cd w">
-      <div class="mu" style="margin-bottom:6px">آخر 100 عملية (تُسجل تلقائياً ولا يمكن تعديلها)</div>
-      ${S.aud.length?`<table>${S.aud.map(a=>`<tr><td class="mu">${new Date(a.at).toLocaleString('ar',{numberingSystem:'latn'})}</td><td><span class="badge ${a.op==='DELETE'?'off':''}">${OP[a.op]||esc(a.op)}</span></td><td>${what(a)}</td></tr>`).join('')}</table>`:'<div class="empty">لا توجد عمليات مسجلة بعد</div>'}
+    <div class="panel">
+      <div class="panel-head"><h2>سجل العمليات</h2><span class="sub">آخر 100 عملية تلقائية غير قابلة للتعديل</span></div>
+      <div class="scroll">
+        ${S.aud.length?`<table>${S.aud.map(a=>`<tr><td class="mu num">${new Date(a.at).toLocaleString('ar',{numberingSystem:'latn'})}</td><td><span class="tag ${CLS[a.op]||''}">${OP[a.op]||esc(a.op)}</span></td><td>${what(a)}</td></tr>`).join('')}</table>`:'<div class="empty">لا توجد عمليات مسجلة بعد</div>'}
+      </div>
     </div>`;
 }
 
