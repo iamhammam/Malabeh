@@ -15,12 +15,14 @@ input,select{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(
 .r{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.r:last-child{border:0}
 .b{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px;width:100%;font:inherit;cursor:pointer}.sm{width:auto;padding:4px 10px;font-size:14px;margin:0 2px}.g{background:var(--hi);color:var(--tx);border:1px solid var(--bd)}.link{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit}
 table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}th{color:var(--mu);font-size:13px}td input{margin:0;padding:5px;min-width:90px}
+.yr-col{background:var(--hi);font-weight:600}
+.rbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.rbar select{width:auto;min-width:140px;margin:0}
 #msg{min-height:22px;margin-bottom:8px;font-size:14px}#msg.er{color:var(--er)}
-@media print{.noprint{display:none!important}body{background:#fff;color:#000}.cd{border:0}table{font-size:10px}}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}.cd{border:0}table{font-size:10px}.yr-col{background:#f0f0f0}}
 </style></head><body><main> 
 <div class="top"><h1>ديوان عشيرة الملاعبة</h1><span id="who" class="noprint"></span></div>
 <div id="msg" class="noprint"></div><div id="app"></div>
- <footer class="noprint" style="text-align:center;margin-top:28px;padding:14px 10px;border-top:1px solid var(--bd);font-size:13px;color:var(--mut)">
+ <footer class="noprint" style="text-align:center;margin-top:28px;padding:14px 10px;border-top:1px solid var(--bd);font-size:13px;color:var(--mu)">
   تصميم وتطوير لخدمة ديوان عشيرة الملاعبة — <strong>م. همام الملاعبة</strong>
 </footer>
 </main>
@@ -39,7 +41,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ml=m=>{const[y,mo]=m.slice(0,7).split('-');return new Date(y,mo-1,1).toLocaleDateString('ar',{month:'long',year:'numeric',numberingSystem:'latn'})};
 const N=n=>Number(n).toLocaleString('en');
 const msg=(t,er)=>{$('msg').textContent=t||'';$('msg').className='noprint'+(er?' er':'')};
-const S={mem:[],pay:[],aud:[],tab:'m',edit:null,all:false};
+const S={mem:[],pay:[],aud:[],tab:'m',edit:null,all:false,year:null};
 let timer;
 
 // ---------- عام: البحث ----------
@@ -132,24 +134,65 @@ function pList(){
   :`<tr><td>${ml(p.month)}</td><td>${esc(S.mm.get(p.member_id)?.full_name)}</td><td>${N(p.amount)}</td><td>${esc(p.note||'')}</td><td><button class="b sm g" data-a="pe" data-id="${p.id}">تعديل</button><button class="b sm g" data-a="pd" data-id="${p.id}">حذف</button></td></tr>`).join('')+'</table>'+(S.pay.length>60?'<div class="mu">يعرض آخر 60 دفعة — استخدم التصفية</div>':'');
 }
 
-// الكشف
-function stmt(){
- const ms=[...new Set(S.pay.map(p=>p.month.slice(0,7)))].sort();
- const rows=S.mem.map(m=>{const by={};S.pay.forEach(p=>{if(p.member_id===m.id){const k=p.month.slice(0,7);by[k]=(by[k]||0)+Number(p.amount)}});return{n:m.full_name,by,t:Object.values(by).reduce((a,b)=>a+b,0)}}).filter(r=>S.all||r.t>0);
- return{ms,rows};
+// الكشف (السنوات السابقة كأعمدة مجمعة + أشهر السنة المختارة)
+function stmt(year){
+ const allYears=[...new Set(S.pay.map(p=>p.month.slice(0,4)))].sort();
+ const targetYear=(year&&allYears.includes(year))?year:(allYears[allYears.length-1]||String(new Date().getFullYear()));
+ const prevYears=allYears.filter(y=>y<targetYear);
+ const ms=[...new Set(S.pay.map(p=>p.month.slice(0,7)).filter(m=>m.startsWith(targetYear+'-')))].sort();
+ const cols=[
+  ...prevYears.map(y=>({key:'y:'+y,label:'مجموع '+y,type:'year'})),
+  ...ms.map(m=>({key:m,label:ml(m),type:'month'}))
+ ];
+ const rows=S.mem.map(m=>{
+  const by={};
+  let grandTotal=0;
+  let yearTotal=0;
+  S.pay.forEach(p=>{
+   if(p.member_id!==m.id)return;
+   const amt=Number(p.amount);
+   const y=p.month.slice(0,4);
+   const mo=p.month.slice(0,7);
+   if(y<targetYear){
+    const k='y:'+y;
+    by[k]=(by[k]||0)+amt;
+    grandTotal+=amt;
+   } else if(y===targetYear){
+    by[mo]=(by[mo]||0)+amt;
+    yearTotal+=amt;
+    grandTotal+=amt;
+   }
+  });
+  return{n:m.full_name,by,yt:yearTotal,t:grandTotal};
+ }).filter(r=>S.all||r.t>0);
+ return{allYears,targetYear,prevYears,ms,cols,rows};
 }
 function rView(){
- const s=stmt(),col=m=>s.rows.reduce((x,r)=>x+(r.by[m]||0),0);
- $('v').innerHTML=`<div class="noprint"><label class="mu"><input type="checkbox" id="al" ${S.all?'checked':''}>إظهار من لم يدفع أيضاً</label><div style="display:flex;gap:8px"><button class="b" id="xl">تنزيل Excel</button><button class="b g" id="pr">طباعة / PDF</button></div></div><div class="cd w"><table><tr><th>#</th><th>الاسم</th>${s.ms.map(m=>`<th>${ml(m)}</th>`).join('')}<th>المجموع</th></tr>${s.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td>${s.ms.map(m=>`<td>${r.by[m]?N(r.by[m]):''}</td>`).join('')}<td><b>${N(r.t)}</b></td></tr>`).join('')}<tr><td></td><td><b>المجموع</b></td>${s.ms.map(m=>`<td><b>${N(col(m))}</b></td>`).join('')}<td><b>${N(s.rows.reduce((x,r)=>x+r.t,0))}</b></td></tr></table></div>`;
+ const s=stmt(S.year);
+ S.year=s.targetYear;
+ const hasPrev=s.prevYears.length>0;
+ const colSum=k=>s.rows.reduce((x,r)=>x+(r.by[k]||0),0);
+ const yearTotalSum=s.rows.reduce((x,r)=>x+r.yt,0);
+ const grandTotalSum=s.rows.reduce((x,r)=>x+r.t,0);
+ const yearOpts=(s.allYears.length?s.allYears:[s.targetYear]).slice().reverse()
+  .map(y=>`<option value="${y}" ${y===s.targetYear?'selected':''}>سنة ${y}</option>`).join('');
+ const headExtra=hasPrev?`<th>مجموع ${s.targetYear}</th><th>المجموع الكلي</th>`:'<th>المجموع</th>';
+ const rowExtra=r=>hasPrev?`<td><b>${r.yt?N(r.yt):''}</b></td><td><b>${N(r.t)}</b></td>`:`<td><b>${N(r.t)}</b></td>`;
+ const footExtra=hasPrev?`<td><b>${N(yearTotalSum)}</b></td><td><b>${N(grandTotalSum)}</b></td>`:`<td><b>${N(grandTotalSum)}</b></td>`;
+ $('v').innerHTML=`<div class="noprint"><div class="rbar"><label class="mu" for="yr">سنة الكشف:</label><select id="yr">${yearOpts}</select><label class="mu"><input type="checkbox" id="al" ${S.all?'checked':''}>إظهار من لم يدفع أيضاً</label></div><div style="display:flex;gap:8px;margin-bottom:8px"><button class="b" id="xl">تنزيل Excel</button><button class="b g" id="pr">طباعة / PDF</button></div></div><div class="cd w"><div class="mu" style="margin-bottom:6px">كشف سنة ${s.targetYear}${hasPrev?' (مع مجموع '+s.prevYears.join(' و ')+')':''}</div><table><tr><th>#</th><th>الاسم</th>${s.cols.map(c=>`<th class="${c.type==='year'?'yr-col':''}">${esc(c.label)}</th>`).join('')}${headExtra}</tr>${s.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td>${s.cols.map(c=>`<td class="${c.type==='year'?'yr-col':''}">${r.by[c.key]?N(r.by[c.key]):''}</td>`).join('')}${rowExtra(r)}</tr>`).join('')}<tr><td></td><td><b>المجموع</b></td>${s.cols.map(c=>`<td class="${c.type==='year'?'yr-col':''}"><b>${N(colSum(c.key))}</b></td>`).join('')}${footExtra}</tr></table></div>`;
+ $('yr').onchange=()=>{S.year=$('yr').value;rView()};
  $('al').onchange=()=>{S.all=$('al').checked;rView()};
  $('pr').onclick=()=>window.print();
  $('xl').onclick=()=>{
-  const a=[['#','الاسم',...s.ms.map(ml),'المجموع'],...s.rows.map((r,i)=>[i+1,r.n,...s.ms.map(m=>r.by[m]||''),r.t]),['','المجموع',...s.ms.map(col),s.rows.reduce((x,r)=>x+r.t,0)]];
+  const headers=['#','الاسم',...s.cols.map(c=>c.label),...(hasPrev?['مجموع '+s.targetYear,'المجموع الكلي']:['المجموع'])];
+  const bodyRows=s.rows.map((r,i)=>[i+1,r.n,...s.cols.map(c=>r.by[c.key]||''),...(hasPrev?[r.yt||'',r.t]:[r.t])]);
+  const totalRow=['','المجموع',...s.cols.map(c=>colSum(c.key)),...(hasPrev?[yearTotalSum,grandTotalSum]:[grandTotalSum])];
+  const a=[headers,...bodyRows,totalRow];
   const d=S.pay.slice().sort((x,y)=>x.month<y.month?-1:x.month>y.month?1:0).map(p=>[p.month.slice(0,7),S.mm.get(p.member_id)?.full_name,Number(p.amount),p.note||'']);
   const b=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(a),'الكشف');
+  XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(a),'الكشف '+s.targetYear);
   XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['الشهر','الاسم','المبلغ','ملاحظة'],...d]),'الدفعات');
-  b.Workbook={Views:[{RTL:true}]};XLSX.writeFile(b,'كشف_الاشتراكات.xlsx')};
+  b.Workbook={Views:[{RTL:true}]};XLSX.writeFile(b,'كشف_الاشتراكات_'+s.targetYear+'.xlsx')};
 }
 
 // السجل
